@@ -331,7 +331,11 @@ impl Apps {
             fido_client,
             fido_authenticator::Conforming {},
             // Shared with the lpc55 runner; `max_resident` is 50 on the DK.
-            solo_apps::config::fido_config(pkg_version_u32(), 50),
+            solo_apps::config::fido_config(
+                pkg_version_u32(),
+                50,
+                solo_apps::config::MAX_LARGE_BLOB_SIZE,
+            ),
         );
 
         let ndef_client = make_client(

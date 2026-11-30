@@ -46,7 +46,7 @@ nfc-device       = { path = "components/nfc-device" }
 nrf-nfc          = { path = "components/nrf-nfc" }
 provisioner-app  = { path = "components/provisioner-app" }
 oath-export      = { path = "components/oath-export" }
-solo-apps        = { path = "components/solo-apps" }
+solo-apps        = { path = "components/solo-apps", default-features = false }
 
 # ── RTIC framework ────────────────────────────────────────────────────────────
 rtic              = "2.0.0"
@@ -103,11 +103,14 @@ littlefs2-sys = { version = "0.4", features = ["tinyrlibc"] }
 tinyrlibc = { version = "0.5", default-features = false, features = ["strcpy"] }
 
 # ── Trussed core ─────────────────────────────────────────────────────────────
-trussed      = { version = "0.2", features = ["aes256-gcm", "default-mechanisms"] }
-trussed-core = { version = "0.2", features = ["aes256-gcm"] }
+# Mechanisms are selected per consumer: firmware that only needs a FIDO subset
+# opts into that subset, while the other runners explicitly request the full set
+# (feature unification is per build, so a lean runner build excludes the rest).
+trussed      = { version = "0.2", default-features = false }
+trussed-core = { version = "0.2" }
 
 # ── Trussed extensions ────────────────────────────────────────────────────────
-trussed-staging          = { version = "0.5", features = ["hkdf", "fs-info", "manage", "chunked", "hpke", "wrap-key-to-file"] }
+trussed-staging          = { version = "0.5", default-features = false }
 trussed-fs-info          = "0.3"
 trussed-hkdf             = "0.4"
 trussed-manage           = "0.3"
@@ -119,7 +122,9 @@ trussed-auth-backend     = "0.2"
 
 # ── Applications ─────────────────────────────────────────────────────────────
 admin-app          = { path = "components/admin-app" }
-fido-authenticator = { version = "=0.4.0-rc.3", features = ["dispatch", "chunked", "credential-id-format-v2"] }
+# `chunked` is a per-consumer opt-in (solo-apps `fido-chunked`): firmware that
+# caps largeBlobs at the 1024-byte minimum omits it.
+fido-authenticator = { version = "=0.4.0-rc.3", features = ["dispatch", "credential-id-format-v2"] }
 salty              = "0.3"
 secrets-app        = { version = "=0.15.0", features = ["apdu-dispatch", "ctaphid", "log-all"] }
 piv-authenticator  = { version = "=0.7.0", features = ["apdu-dispatch", "mldsa44"] }

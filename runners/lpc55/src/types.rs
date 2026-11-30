@@ -322,7 +322,11 @@ pub type FidoConfig = fido_authenticator::Config;
 /// FIDO authenticator config — shared with the nrf52840dk runner. `max_resident`
 /// is 100 here; the `nfc_transport` regression guard lives in `solo-apps`.
 pub const FIDO_CONFIG: FidoConfig =
-    solo_apps::config::fido_config(build_constants::CARGO_PKG_VERSION, 100);
+    solo_apps::config::fido_config(
+        build_constants::CARGO_PKG_VERSION,
+        100,
+        solo_apps::config::MAX_LARGE_BLOB_SIZE,
+    );
 #[cfg(feature = "ndef-app")]
 pub type NdefApp = ndef_app::App<TrussedClient>;
 
