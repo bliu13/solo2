@@ -1,0 +1,18 @@
+[package]
+name = "stm32l432-tools"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+description = "Host tools for the STM32L432/SoloKey 1 runner: keygen, signing, bundling"
+
+[[bin]]
+name = "stm32l432-tools"
+path = "src/main.rs"
+
+[dependencies]
+# Workspace-managed versions (the CLI/workspace pins these).
+hidapi    = { workspace = true }
+p256      = { workspace = true, features = ["ecdsa"] }
+sha2      = { workspace = true }
+rand_core = { workspace = true, features = ["getrandom"] }
+stm32l432-layout = { path = "../layout" }
