@@ -1,0 +1,22 @@
+[package]
+name = "board-stm32l432"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+description = "SoloKey 1 board support package (STM32L432KC)"
+
+[lib]
+name = "board"
+
+[features]
+solokey1 = []
+nfc = ["dep:nfc-device"]
+
+[dependencies]
+# Workspace-managed.
+cortex-m .workspace = true
+nfc-device = { workspace = true, optional = true }
+
+# Explicitly versioned: update this here.
+stm32l4xx-hal = { version = "0.7.1", features = ["stm32l432", "rt"] }
+stm32l432-layout = { path = "../layout" }

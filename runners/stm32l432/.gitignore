@@ -1,0 +1,14 @@
+# Signing material and device backups must never be committed.
+__pycache__/
+keys/
+*.pem
+*.key
+*.sig
+solo-app.bin
+solo-app.sig
+solo-bootloader.bin
+solo-bootloader-dev.bin
+solo-bootloader-hacker.bin
+solo-factory.bin
+solo-flash-backup.bin
+solo-flash-backup.bin.sha256

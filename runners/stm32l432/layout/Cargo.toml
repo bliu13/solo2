@@ -1,0 +1,9 @@
+[package]
+name = "stm32l432-layout"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+description = "Shared SoloKey 1 / STM32L432 flash and board constants"
+
+[lib]
+name = "stm32l432_layout"
