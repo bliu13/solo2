@@ -9,7 +9,7 @@ Status: implemented in Rust; **not yet hardware-validated**.
 | Bootloader | `0x0800_0000` | 34 KiB (34,816 B) |
 | Application | `0x0800_8800` | 208,888 B (204.0 KiB) |
 | Boot config page | `0x0803_B800` | 2 KiB (2,048 B) |
-| littlefs (`storage-8k` / `storage-16k`) | `0x0803_C000` | 8 or 16 KiB |
+| littlefs (`storage-8k` / `storage-16k`) | `0x0803_C000` | 8 or 16 KiB (16 KiB default) |
 
 The bootloader never writes its own region. It erases/programs only the
 application and the config page.

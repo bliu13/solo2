@@ -107,6 +107,9 @@ For firmware development, use a **dev board** — it has a J-Link debug probe so
 
 - **LPC55S69-EVK** — the Solo 2 (LPC55) dev board, recommended.
 - **nRF52840-DK** — popular board, also supported.
+- **SoloKey 1 (STM32L432)** — community runner; functional FIDO2 over USB/CTAPHID
+  with an 8 or 16 KiB littlefs (16 KiB default). See
+  [`runners/stm32l432`](runners/stm32l432/).
 
 Compile, flash, and test against the EVK:
 
