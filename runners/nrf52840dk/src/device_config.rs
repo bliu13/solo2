@@ -8,7 +8,9 @@
 //! `device_config`, with the usb.* overrides gated on `wallet` (lpc55 gates on
 //! `hacker`); the nRF DK has no configurable status LED, so no led fields.
 
-use admin_app::{Config, ConfigField, ConfigValueMut, FieldType};
+use admin_app::{Config, ConfigField, ConfigValueMut};
+#[cfg(feature = "wallet")]
+use admin_app::FieldType;
 
 /// USB descriptor strings. Capacity is ours: admin-app's `String` field takes a
 /// `StringView`, so any `heapless::String<N>` works.
@@ -43,6 +45,7 @@ pub struct DeviceConfig {
     pub usb: UsbConfig,
 }
 
+#[cfg(feature = "wallet")]
 const fn field(name: &'static str, requires_reboot: bool, ty: FieldType) -> ConfigField {
     ConfigField {
         name,
@@ -66,18 +69,20 @@ static FIELDS: &[ConfigField] = &[
 static FIELDS: &[ConfigField] = &[];
 
 impl Config for DeviceConfig {
+    #[cfg(feature = "wallet")]
     fn field(&mut self, key: &str) -> Option<ConfigValueMut<'_>> {
         Some(match key {
-            #[cfg(feature = "wallet")]
             "usb.vid" => ConfigValueMut::U16(&mut self.usb.vid),
-            #[cfg(feature = "wallet")]
             "usb.pid" => ConfigValueMut::U16(&mut self.usb.pid),
-            #[cfg(feature = "wallet")]
             "usb.manufacturer" => ConfigValueMut::String(self.usb.manufacturer.as_mut_view()),
-            #[cfg(feature = "wallet")]
             "usb.product" => ConfigValueMut::String(self.usb.product.as_mut_view()),
             _ => return None,
         })
+    }
+
+    #[cfg(not(feature = "wallet"))]
+    fn field(&mut self, _key: &str) -> Option<ConfigValueMut<'_>> {
+        None
     }
 
     fn migration_version(&self) -> Option<u32> {

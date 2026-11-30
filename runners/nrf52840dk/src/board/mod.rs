@@ -24,12 +24,13 @@ compile_error!("enable one of `board-dk` / `board-solo` (default = `board-dk`)")
 
 use core::time::Duration;
 use cortex_m::peripheral::SCB;
-use trussed::platform::{consent, reboot, ui};
+use trussed::types::ui;
+use trussed_core::types::{consent, reboot};
 
 #[derive(Default)]
 pub struct Syscall;
 
-impl trussed::client::Syscall for Syscall {
+impl trussed::platform::Syscall for Syscall {
     #[inline]
     fn syscall(&mut self) {
         rtic::pend(nrf52840_pac::Interrupt::SWI0_EGU0);

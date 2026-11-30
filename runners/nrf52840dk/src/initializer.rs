@@ -261,7 +261,7 @@ pub fn init_board(dp: nrf52840_pac::Peripherals) -> BoardComponents {
     // that the FS is mounted. Defaults to SoloKeys 0x1209:0xbeee; a `wallet`
     // build can be set to emulate Ledger (0x2c97:0x7000) for host tools.
     let usbd = {
-        let mut fs = trussed::store::filestore::ClientFilestore::new(
+        let mut fs = trussed::store::ClientFilestore::new(
             littlefs2::path!("admin").into(),
             store,
         );
