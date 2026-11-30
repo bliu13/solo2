@@ -22,10 +22,12 @@ pub static STAGING_BACKENDS: [BackendId<BackendIds>; 2] = [
 ];
 
 /// secrets-app needs the Auth extension (PIN management). Auth must come first.
+#[cfg(feature = "auth")]
 pub static AUTH_BACKENDS: [BackendId<BackendIds>; 2] =
     [BackendId::Custom(BackendIds::Auth), BackendId::Core];
 
 /// piv-authenticator and opcard need Auth + Staging + Core.
+#[cfg(feature = "auth")]
 pub static PIV_BACKENDS: [BackendId<BackendIds>; 3] = [
     BackendId::Custom(BackendIds::Auth),
     BackendId::Custom(BackendIds::StagingBackend),

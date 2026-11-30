@@ -48,15 +48,15 @@ secrets-app        = { workspace = true, optional = true }
 piv-authenticator  = { workspace = true, optional = true }
 opcard             = { workspace = true, optional = true }
 wallet-app         = { workspace = true, optional = true }
-trussed            .workspace = true
-trussed-core       .workspace = true
+trussed            = { workspace = true, features = ["aes256-gcm", "all-clients", "default-mechanisms"] }
+trussed-core       = { workspace = true, features = ["aes256-gcm"] }
 serde              = { version = "1", default-features = false, features = ["derive"] }
 
 # board
 board.workspace = true
 
 # components
-solo-apps       .workspace = true
+solo-apps       = { workspace = true, features = ["full"] }
 ndef-app        = { workspace = true, optional = true }
 # NB: when using this app, need to raise trussed/clients-5
 provisioner-app = { workspace = true, optional = true }

@@ -9,19 +9,49 @@ edition = "2024"
 # the generic NDEF-suppression wrappers. Board-specific assembly (storage, HAL,
 # timebase, UserInterface, Apps::new) stays in each runner.
 
+[features]
+# Everything the lpc55/nrf52840dk firmware uses. Kept on by default so existing
+# runners are unchanged; a single-app firmware can opt into only what it needs.
+default = ["full"]
+full = [
+    "auth",
+    "chunked",
+    "hpke",
+    "wrap-key-to-file",
+    "manage",
+    "hkdf",
+    "fs-info",
+    "fido-chunked",
+    "trussed/all-clients",
+]
+
+# Trussed extension backends. Each enables its crate and the matching
+# `trussed-staging` feature; disabled ones answer FunctionNotSupported.
+auth = ["dep:trussed-auth", "dep:trussed-auth-backend"]
+chunked = ["dep:trussed-chunked", "trussed-staging/chunked"]
+hpke = ["dep:trussed-hpke", "trussed-staging/hpke"]
+wrap-key-to-file = ["dep:trussed-wrap-key-to-file", "trussed-staging/wrap-key-to-file"]
+manage = ["dep:trussed-manage", "trussed-staging/manage"]
+hkdf = ["dep:trussed-hkdf", "trussed-staging/hkdf"]
+fs-info = ["dep:trussed-fs-info", "trussed-staging/fs-info"]
+
+# CTAP 2.1 largeBlobs for arrays above the 1024-byte minimum (fido-level).
+fido-chunked = ["fido-authenticator/chunked"]
+
 [dependencies]
+
 apdu-dispatch            .workspace = true
 ctaphid-dispatch         .workspace = true
 fido-authenticator       .workspace = true
 littlefs2                .workspace = true
-trussed                  .workspace = true
-trussed-auth             .workspace = true
-trussed-auth-backend     .workspace = true
-trussed-chunked          .workspace = true
+trussed                  = { workspace = true, default-features = false }
+trussed-auth             = { workspace = true, optional = true }
+trussed-auth-backend     = { workspace = true, optional = true }
+trussed-chunked          = { workspace = true, optional = true }
 trussed-core             .workspace = true
-trussed-fs-info          .workspace = true
-trussed-hkdf             .workspace = true
-trussed-hpke             .workspace = true
-trussed-manage           .workspace = true
-trussed-staging          .workspace = true
-trussed-wrap-key-to-file .workspace = true
+trussed-fs-info          = { workspace = true, optional = true }
+trussed-hkdf             = { workspace = true, optional = true }
+trussed-hpke             = { workspace = true, optional = true }
+trussed-manage           = { workspace = true, optional = true }
+trussed-staging          = { workspace = true, default-features = false }
+trussed-wrap-key-to-file = { workspace = true, optional = true }

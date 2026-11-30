@@ -61,7 +61,7 @@ apdu-dispatch    .workspace = true
 interchange      .workspace = true
 
 # Shared CTAP/NFC/apps building blocks (dispatch, fido config, ndef wrappers).
-solo-apps        .workspace = true
+solo-apps        = { workspace = true, features = ["full"] }
 
 # NFC stack — chip layer (libnrfx_nfct.a) + Type 4 Tag library
 # (libnfc_t4t.a) + Rust platform glue.
@@ -69,10 +69,13 @@ nrf-nfc  .workspace = true
 
 # Trussed + storage + apps
 littlefs2                 .workspace = true
+# lfs.c needs the C string shims at link time (see the workspace entries).
+littlefs2-sys             .workspace = true
+tinyrlibc                 .workspace = true
 # `mldsa44` (CTAP 2.3) is opt-in per runner — see workspace Cargo.toml.
 # DK has plenty of headroom; LPC55 doesn't fit it.
-trussed                   = { workspace = true, features = ["mldsa44"] }
-trussed-core              = { workspace = true, features = ["mldsa44"] }
+trussed                   = { workspace = true, features = ["aes256-gcm", "all-clients", "default-mechanisms", "mldsa44"] }
+trussed-core              = { workspace = true, features = ["aes256-gcm", "mldsa44"] }
 trussed-staging           .workspace = true
 trussed-fs-info           .workspace = true
 trussed-hkdf              .workspace = true

@@ -23,8 +23,8 @@ rtic          = { workspace = true, features = ["thumbv8main-backend"] }
 micromath     .workspace = true
 nb            .workspace = true
 spi-memory    .workspace = true
-trussed       .workspace = true
-trussed-core  .workspace = true
+trussed       = { workspace = true, features = ["aes256-gcm", "all-clients", "default-mechanisms"] }
+trussed-core  = { workspace = true, features = ["aes256-gcm"] }
 
 [features]
 lpcxpresso55 = []
