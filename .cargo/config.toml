@@ -5,5 +5,6 @@ rustflags = [
   "-C", "link-arg=-Tlink.x",
   "-C", "link-arg=-Tdefmt.x",
   "-C", "link-arg=--icf=all",
+  "--cfg", "sha2_backend_soft=\"compact\"",
   "-Dwarnings",
 ]

@@ -1,0 +1,110 @@
+[package]
+name = "runner-stm32l432"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+description = "Solo2 firmware port to STM32L432 (SoloKey 1 hardware)"
+
+[[bin]]
+name = "runner-stm32l432"
+path = "src/main.rs"
+
+[lib]
+name = "runner_stm32l432"
+
+[features]
+# Default bench build: SoloKey 1 board, USB/CTAPHID, NFC/NDEF, 16 KiB littlefs,
+# no bootloader.
+#
+# Build variants with `--no-default-features`:
+#   storage-8k / storage-16k / storage-32k
+#   bootloader-custom (34 KiB bootloader; requires storage-8k or storage-16k)
+#   board-solokey1
+# Marker features have empty `[]` lists; select them by name.
+default = ["fido-authenticator", "usb", "storage-16k", "board-solokey1", "nfc", "ndef"]
+
+# ---- Board support package (exactly one) ----
+# `board-solokey1`: SoloKey 1 (STM32L432KC) pin map and USB identity.
+# Add a `board-<name>` feature here when adding a new BSP crate.
+board-solokey1 = ["board/solokey1"]
+
+# ---- Bootloader layout ----
+# Omit for the bench image at 0x0800_0000; that image overwrites any installed
+# bootloader. bootloader-custom places the app at 0x0800_8800 and is compatible
+# with storage-8k and storage-16k.
+bootloader-custom = []
+
+# ---- Storage partitioning ----
+# littlefs partition size at the end of flash. Everything not used by the
+# filesystem is available for the application.
+#   storage-8k:  optional; compatible with bootloader-custom
+#   storage-16k: default; compatible with bootloader-custom
+#   storage-32k: bench only; overlaps the boot config page
+storage-8k  = []
+storage-16k = []
+storage-32k = []
+
+# ---- USB / CTAPHID transport (USB FS + CTAPHID HID class) ----
+usb = ["dep:usb-device", "dep:usbd-ctaphid", "stm32l4xx-hal/stm32-usbd"]
+
+# ---- Apps ----
+fido-authenticator = ["dep:fido-authenticator"]
+
+# ---- Build knobs ----
+no-reset-time-window = ["fido-authenticator/disable-reset-time-window"]
+# Test-only: plant the public Nitrokey FIDO test attestation PKI at first boot
+# (never enable for production; real units need factory-provisioned keys).
+test-attestation = []
+# Enable littlefs metadata-pair relocation (block_cycles = 500). This can
+# distribute metadata erases, but the 8 KiB filesystem has only four blocks and
+# must be hardware-tested before enabling it by default.
+wear-level = []
+# AMS AS3956 NFC frontend and APDU transport.
+nfc = ["board/nfc", "dep:apdu-dispatch", "dep:nfc-device"]
+# NDEF Type 4 tag on top of the NFC APDU transport.
+ndef = ["nfc", "dep:ndef-app"]
+
+[dependencies]
+# ── Workspace-managed: versions and patches come from the workspace manifest ──
+cortex-m        .workspace = true
+panic-halt      .workspace = true
+# defmt is retained for the workspace linker flag `-Tdefmt.x`; no logging is used.
+defmt           .workspace = true
+ctaphid-dispatch .workspace = true
+solo-apps        = { workspace = true, features = ["hkdf", "fs-info"] }
+littlefs2        .workspace = true
+# C stubs/`tinyrlibc` that littlefs' lfs.c needs to link (strspn, …).
+littlefs2-sys    .workspace = true
+tinyrlibc        .workspace = true
+# FIDO mechanism set required by fido-authenticator's `TrussedRequirements`
+# (p256, chacha8-poly1305, aes256-cbc, sha256, hmac-sha256, ed255) plus
+# credential-id v2 (aes256-gcm), PIN/ECDH (shared-secret) and RNG (trng).
+# Omits only genuinely unused bundle members (tdes, totp, hmac-sha1, x255) to
+# save flash — no FIDO algorithm is dropped. See README "Size".
+trussed            = { workspace = true, default-features = false, features = ["aes256-cbc", "aes256-gcm", "certificate-client", "chacha8-poly1305", "crypto-client", "ed255", "filesystem-client", "hmac-sha256", "management-client", "p256", "sha256", "shared-secret", "trng", "ui-client"] }
+trussed-core       = { workspace = true, features = ["aes256-gcm"] }
+fido-authenticator = { workspace = true, optional = true }
+static_cell        .workspace = true
+usb-device         = { workspace = true, optional = true }
+usbd-ctaphid       = { workspace = true, optional = true }
+apdu-dispatch      = { workspace = true, optional = true }
+nfc-device         = { workspace = true, optional = true }
+ndef-app           = { workspace = true, optional = true }
+
+# ── Explicitly versioned: update these here, not in the workspace ────────────
+ctaphid-app = "0.2"
+heapless-bytes = { version = "0.5", features = ["heapless-0.9"] }
+rtic        = { version = "2.4.0", features = ["thumbv7-backend"] }
+cortex-m-rt = "0.7.7"
+# The trussed/STM32-HAL RNG traits still require the rand_core 0.6 API.
+rand_core   = { version = "0.6.4", default-features = false }
+# `rt` pulls in cortex-m-rt with the device vector table; `usb` enables the
+# HAL's `stm32-usbd` backend.
+stm32l4xx-hal = { version = "0.7.1", features = ["stm32l432", "rt"] }
+
+# Board support package (separate workspace crate, like runners/lpc55/board).
+board = { package = "board-stm32l432", path = "board" }
+stm32l432-layout = { path = "layout" }
+
+[build-dependencies]
+stm32l432-layout = { path = "layout" }
