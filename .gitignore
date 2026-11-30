@@ -5,5 +5,9 @@ ctap-2-1-pre.pdf
 solo-bee.code-workspace
 ref/
 memory.x
+# Runners that ship a static linker script (build.rs copies it) must track it
+# despite the generic ignore above. The stm32l432 runner generates memory.x from
+# its `storage-*` feature instead, so it has no file to track.
+!runners/nrf52840dk/memory.x
 solo-state.bin
 bee.littlefs2

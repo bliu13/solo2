@@ -28,7 +28,7 @@ use generic_array::typenum::{U128, U8};
 use littlefs2::const_ram_storage;
 use nrf52840_hal::rng::Rng;
 use trussed::client::MultiplexedClient;
-use trussed::interrupt::InterruptFlag;
+use trussed_core::InterruptFlag;
 use trussed::platform;
 use trussed::store::DynFilesystem;
 
@@ -91,6 +91,12 @@ pub struct RunnerStore {
     efs: &'static dyn DynFilesystem,
     vfs: &'static dyn DynFilesystem,
 }
+
+// `&dyn DynFilesystem` is not auto-Send/Sync. Storage is only touched from the
+// single core and RTIC serialises access behind a mutex; this mirrors the
+// `Store::new` impl in the stm32l432 runner.
+unsafe impl Send for RunnerStore {}
+unsafe impl Sync for RunnerStore {}
 
 impl RunnerStore {
     pub fn new(
@@ -290,7 +296,7 @@ impl Apps {
         );
         // Load the persisted DeviceConfig (usb vid/pid/strings) so a SET_CONFIG
         // survives reboot; fall back to defaults on any error.
-        let mut admin_fs = trussed::store::filestore::ClientFilestore::new(
+        let mut admin_fs = trussed::store::ClientFilestore::new(
             littlefs2::path!("admin").into(),
             store,
         );
@@ -347,7 +353,7 @@ impl Apps {
         let secrets = SecretsApp::new(
             secrets_client,
             secrets_app::Options::new(
-                trussed::types::Location::Internal,
+                trussed_core::types::Location::Internal,
                 0, // custom_status_reverse_hotp_success
                 1, // custom_status_reverse_hotp_error
                 [uuid[0], uuid[1], uuid[2], uuid[3]],
@@ -364,7 +370,7 @@ impl Apps {
         );
         let piv = PivApp::new(
             piv_client,
-            piv_authenticator::Options::default().storage(trussed::types::Location::Internal),
+            piv_authenticator::Options::default().storage(trussed_core::types::Location::Internal),
         );
 
         let opcard_client = make_client(
@@ -376,7 +382,7 @@ impl Apps {
         );
         let opcard = {
             let mut opts = opcard::Options::default();
-            opts.storage = trussed::types::Location::Internal;
+            opts.storage = trussed_core::types::Location::Internal;
             OpcardApp::new(opcard_client, opts)
         };
 
